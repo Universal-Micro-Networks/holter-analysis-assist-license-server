@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cloudflare 設定マニュアル</title>
+  <style>
+    :root { color-scheme: light; }
+    body { margin: 0; font-family: "Hiragino Sans", "Noto Sans JP", sans-serif; color: #1f2328; background: #f4f6f8; line-height: 1.7; }
+    main { max-width: 980px; margin: 0 auto; padding: 32px 20px 64px; }
+    h1 { font-size: 28px; margin: 0 0 12px; }
+    h2 { font-size: 22px; margin: 40px 0 12px; padding-top: 8px; border-top: 1px solid #d5d8de; }
+    p, li { font-size: 15px; }
+    figure { margin: 16px 0 24px; background: #fff; border: 1px solid #d5d8de; border-radius: 10px; padding: 10px; }
+    img { display: block; width: 100%; height: auto; border-radius: 6px; }
+    figcaption { margin-top: 8px; font-size: 13px; color: #5c6570; }
+    code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; }
+    pre { background: #1f2328; color: #f6f8fa; padding: 12px 14px; border-radius: 8px; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; background: #fff; margin: 12px 0 20px; }
+    th, td { border: 1px solid #d5d8de; padding: 8px 10px; text-align: left; vertical-align: top; font-size: 14px; }
+    th { background: #eef1f4; }
+    .note { background: #fff; border-left: 4px solid #0b6bcb; padding: 10px 14px; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Cloudflare 設定マニュアル</h1>
+  <p>ライセンスサーバーを Cloudflare に載せたあと、ダッシュボードで状態を確認し、管理画面用の Zero Trust（Access）を設定する手順です。画面は 2026 年 12 月時点の日本語ダッシュボードです。</p>
+  <p class="note">スクリーンショットのアカウント名、Account ID、支払い情報、運営者のメールアドレスは隠しています。Secret の値、API トークン、ライセンスキーは載せません。</p>
+  <p>現在の公開先:</p>
+  <pre>https://holter-analysis-assist-license-server.umn-holter.workers.dev</pre>
+
+  <h2>1. ダッシュボードに入る</h2>
+  <ol>
+    <li><a href="https://dash.cloudflare.com/">Cloudflare ダッシュボード</a> にログインします。</li>
+    <li>アカウントホームで、対象のアカウントが選ばれていることを確認します。</li>
+    <li>左メニューから <strong>Workers &amp; Pages</strong>、<strong>D1 SQLite データベース</strong>、<strong>Zero Trust</strong> に進めます。</li>
+  </ol>
+  <figure>
+    <img src="images/cloudflare-setup/01-account-home.png" alt="アカウントホーム">
+    <figcaption>アカウントホーム。左メニューから Workers、D1、Zero Trust に進みます。</figcaption>
+  </figure>
+
+  <h2>2. Worker の公開状態を確認する</h2>
+  <ol>
+    <li><strong>コンピュート</strong> → <strong>Workers &amp; Pages</strong> を開きます。</li>
+    <li><code>holter-analysis-assist-license-server</code> があることを確認します。</li>
+    <li>右側のサブドメインが <code>umn-holter.workers.dev</code> であることを確認します。</li>
+    <li>同じ画面の <strong>Zero Trust を設定</strong> は管理画面の保護を始める入口の一つです。Worker 全体を保護する操作には進みません。</li>
+  </ol>
+  <figure>
+    <img src="images/cloudflare-setup/02-workers-list.png" alt="Workers と Pages の一覧">
+    <figcaption>Workers &amp; Pages の一覧。Worker 名と workers.dev の URL を確認します。</figcaption>
+  </figure>
+  <p>Worker 名を開くと概要が出ます。上部に公開 URL があり、バインディングに D1 の <code>DB</code> と Rate limiter の <code>RATE_LIMITER</code> があります。</p>
+  <figure>
+    <img src="images/cloudflare-setup/03-worker-overview.png" alt="Worker の概要">
+    <figcaption>Worker の概要。公開 URL、D1、Rate limiter を確認します。</figcaption>
+  </figure>
+  <p><strong>ドメイン</strong> タブでは、本番の workers.dev が有効で、プレビュー URL が無効になっていることを確認します。カスタムドメインは、独自ドメインで公開するときだけ追加します。</p>
+  <figure>
+    <img src="images/cloudflare-setup/04-worker-domains.png" alt="Worker のドメインタブ">
+    <figcaption>ドメインタブ。本番の workers.dev は有効、プレビューは無効です。</figcaption>
+  </figure>
+
+  <h2>3. D1 を確認する</h2>
+  <ol>
+    <li><strong>ストレージとデータベース</strong> → <strong>D1 SQLite データベース</strong> を開きます。</li>
+    <li><code>holter-analysis-assist-license</code> があることを確認します。</li>
+    <li>表示されている ID が、<code>wrangler.jsonc</code> の <code>database_id</code> と同じであることを確認します。</li>
+  </ol>
+  <figure>
+    <img src="images/cloudflare-setup/05-d1-list.png" alt="D1 データベース一覧">
+    <figcaption>D1 データベース一覧。</figcaption>
+  </figure>
+  <figure>
+    <img src="images/cloudflare-setup/06-d1-detail.png" alt="D1 の概要">
+    <figcaption>D1 の概要。リージョンとデータベース ID を確認します。</figcaption>
+  </figure>
+  <p><strong>設定</strong> ではリージョンを確認できます。<strong>データベースを削除する</strong> は押しません。</p>
+  <figure>
+    <img src="images/cloudflare-setup/07-d1-settings.png" alt="D1 の設定">
+    <figcaption>D1 の設定。削除操作は使いません。</figcaption>
+  </figure>
+
+  <h2>4. 変数と Secret を確認する</h2>
+  <p>Worker の <strong>設定</strong> を開きます。</p>
+  <table>
+    <thead><tr><th>種類</th><th>名前</th><th>確認すること</th></tr></thead>
+    <tbody>
+      <tr><td>変数</td><td><code>ACCESS_AUD</code></td><td>Access アプリケーションの AUD タグ。設定後は値が入る</td></tr>
+      <tr><td>変数</td><td><code>ACCESS_TEAM_DOMAIN</code></td><td><code>https://fragrant-river-c80b.cloudflareaccess.com</code>。設定後は値が入る</td></tr>
+      <tr><td>シークレット</td><td><code>ADMIN_API_TOKEN</code></td><td>暗号化された値として登録済み</td></tr>
+      <tr><td>シークレット</td><td><code>CONSOLE_SESSION_SECRET</code></td><td>暗号化された値として登録済み</td></tr>
+      <tr><td>バインディング</td><td><code>DB</code></td><td><code>holter-analysis-assist-license</code></td></tr>
+      <tr><td>バインディング</td><td><code>RATE_LIMITER</code></td><td>名前空間 ID <code>1001</code></td></tr>
+    </tbody>
+  </table>
+  <p><code>CONSOLE_DEV_OPERATOR_EMAIL</code> は一覧に出しません。ローカル開発専用です。Secret の値は画面にもコマンドの記録にも残しません。</p>
+  <pre>uv run pywrangler secret put ADMIN_API_TOKEN
+uv run pywrangler secret put CONSOLE_SESSION_SECRET</pre>
+  <figure>
+    <img src="images/cloudflare-setup/08-worker-settings.png" alt="Worker の設定">
+    <figcaption>Worker の設定。変数、シークレット、バインディングを確認します。</figcaption>
+  </figure>
+
+  <h2>5. 作業マシンからデプロイする</h2>
+  <pre>uv sync
+npm ci
+uv run pywrangler login
+uv run pywrangler whoami
+uv run pywrangler d1 migrations apply DB --remote
+uv run pywrangler deploy</pre>
+  <p><code>whoami</code> に、操作したいアカウント名が出ることを確認してから先へ進みます。</p>
+
+  <h2>6. API と管理画面の現状を確認する</h2>
+  <pre>curl -fsS -A 'license-setup-check/1.0' \
+  https://holter-analysis-assist-license-server.umn-holter.workers.dev/healthz</pre>
+  <p><code>{"ok":true,"data":{"status":"ok"}}</code> が返れば起動しています。</p>
+  <p>Access の設定が終わるまで、<code>/console/licenses</code> は「管理画面が設定されていません。」を返します。Access の値が空のときに管理画面を閉じる動作です。</p>
+  <figure>
+    <img src="images/cloudflare-setup/09-console-unavailable.png" alt="設定前の管理画面">
+    <figcaption>Access 設定前の管理画面。</figcaption>
+  </figure>
+
+  <h2>7. Zero Trust の無料プランを有効にする</h2>
+  <p>管理画面を使うには Zero Trust が必要です。無料プランは 50 ユーザーまでです。</p>
+  <ol>
+    <li>左メニューの <strong>Zero Trust</strong> を開きます。</li>
+    <li><strong>Cloudflare Zero Trust へようこそ</strong> で <strong>はじめる</strong> を押します。</li>
+  </ol>
+  <figure>
+    <img src="images/cloudflare-setup/10-zt-overview.png" alt="Zero Trust の開始画面">
+    <figcaption>Zero Trust の開始画面。はじめるを押します。</figcaption>
+  </figure>
+  <p><strong>プランを選択する</strong> で、左の <strong>Zero Trust 無料</strong> にある <strong>プランを選択</strong> を押します。Standard と Enterprise は選びません。</p>
+  <figure>
+    <img src="images/cloudflare-setup/11-zt-plan-select.png" alt="Zero Trust のプラン選択">
+    <figcaption>プラン選択。Zero Trust 無料のプランを選択を押します。</figcaption>
+  </figure>
+  <ol start="4">
+    <li><strong>Zero Trust Free を有効化</strong> で、支払い方法、請求先住所、利用規約への同意を入力します。支払い情報は、この画面を操作する人が入力します。本日の基本料金は無料プランでは $0/月 です。</li>
+    <li><strong>無料枠を超える使用量</strong> の毎月課金は、超過分の請求を許可する項目です。無料枠の範囲で使う場合は、内容を確認してから選びます。</li>
+    <li><strong>Zero Trust Free を有効化</strong> を押します。</li>
+  </ol>
+  <figure>
+    <img src="images/cloudflare-setup/12-zt-free-checkout.png" alt="Zero Trust Free の有効化画面">
+    <figcaption>Zero Trust Free の有効化画面。支払い情報は隠しています。</figcaption>
+  </figure>
+  <figure>
+    <img src="images/cloudflare-setup/13-zt-free-checkout-confirm.png" alt="同意欄と有効化ボタン">
+    <figcaption>同意欄と Zero Trust Free を有効化ボタン。</figcaption>
+  </figure>
+  <p>有効化が終わると、<strong>購入完了</strong> と表示されます。<strong>Zero Trust に続行</strong> を押して次へ進みます。</p>
+  <figure>
+    <img src="images/cloudflare-setup/13b-zt-activation-confirmation.png" alt="Zero Trust Free の購入完了画面">
+    <figcaption>Zero Trust Free の購入完了画面。</figcaption>
+  </figure>
+  <p><strong>Zero Trust に続行</strong> を押すと、Cloudflare One の概要が開きます。右側の <strong>アカウント詳細</strong> にチーム名、プラン、ユーザー権限が出ます。プランが <strong>Zero Trust Free</strong> であることを確認します。</p>
+  <figure>
+    <img src="images/cloudflare-setup/18-zt-get-started.png" alt="Cloudflare One の概要">
+    <figcaption>Cloudflare One の概要。アカウント詳細にチーム名と Zero Trust Free が出ます。</figcaption>
+  </figure>
+  <p>チーム名は、この画面の <strong>チーム名</strong> に表示された値を使います。チームドメインは次の形です。</p>
+  <pre>https://&lt;チーム名&gt;.cloudflareaccess.com</pre>
+  <p>チーム名は任意です。このアカウントでは自動で付いた <code>fragrant-river-c80b</code> をそのまま使います。チームドメインは <code>https://fragrant-river-c80b.cloudflareaccess.com</code> です。名前を変えた場合は、変えたあとの名前を <code>ACCESS_TEAM_DOMAIN</code> に使います。</p>
+
+  <h2>8. サインイン方法と多要素認証</h2>
+  <p>組織を作ると、既定のログイン方法は Cloudflare の ID プロバイダーです。</p>
+  <ol>
+    <li><strong>Zero Trust</strong> → <strong>インテグレーション</strong> → <strong>ID プロバイダー</strong> を開きます。</li>
+    <li>会社の Google Workspace などがある場合は、その ID プロバイダーを追加します。</li>
+    <li>メールのワンタイム PIN を使う場合は、ログイン方法として追加します。</li>
+    <li>多要素認証は ID プロバイダー側で必須にします。Cloudflare アカウントで入る場合は、そのアカウントの二要素認証を有効にします。ワンタイム PIN だけでは多要素認証になりません。</li>
+    <li>Access アプリケーションでは、使うログイン方法だけを有効にします。</li>
+  </ol>
+
+  <h2>9. 管理画面用の Access アプリケーションを作る</h2>
+  <p>Worker の <strong>Access</strong> タブにある保護は、Worker 全体に掛かります。これを使うと <code>/v1/*</code> もサインイン必須になり、クライアントアプリがライセンスを確認できなくなります。管理画面は、パス単位のセルフホストアプリケーションで保護します。</p>
+  <figure>
+    <img src="images/cloudflare-setup/14-worker-access.png" alt="Worker の Access タブ">
+    <figcaption>Worker の Access タブ。ここから Worker 全体の保護は有効にしません。</figcaption>
+  </figure>
+  <ol>
+    <li><strong>Zero Trust</strong> → <strong>Access コントロール</strong> → <strong>アプリケーション</strong> を開きます。</li>
+    <li><strong>アプリケーションを追加</strong> を押し、<strong>セルフホストとプライベート</strong> の <strong>パブリック DNS</strong> を選び、<strong>セルフホストとプライベートで続行</strong> を押します。</li>
+  </ol>
+  <figure>
+    <img src="images/cloudflare-setup/19-access-app-type.png" alt="アプリケーションの種類">
+    <figcaption>アプリケーションの種類。セルフホストとプライベートを選びます。</figcaption>
+  </figure>
+  <ol start="3">
+    <li>名前は <code>holter-analysis-assist-license-console</code> にします。</li>
+    <li>公開ホスト名を追加し、<strong>カスタム入力に切り替える</strong> を押します。workers.dev はゾーンの一覧に出ないためです。</li>
+  </ol>
+  <figure>
+    <img src="images/cloudflare-setup/20-access-custom-input.png" alt="公開ホスト名のカスタム入力">
+    <figcaption>公開ホスト名のカスタム入力。</figcaption>
+  </figure>
+  <figure>
+    <img src="images/cloudflare-setup/22-access-second-host.png" alt="2 つ目の宛先">
+    <figcaption>2 つ目の宛先を追加し、カスタム入力に切り替えます。</figcaption>
+  </figure>
+  <ol start="5">
+    <li>保護する宛先を次の 2 つにします。</li>
+  </ol>
+  <pre>holter-analysis-assist-license-server.umn-holter.workers.dev/console
+holter-analysis-assist-license-server.umn-holter.workers.dev/console/*</pre>
+  <figure>
+    <img src="images/cloudflare-setup/21-access-destination.png" alt="1 つ目の宛先">
+    <figcaption>1 つ目の宛先。ホスト名と /console。</figcaption>
+  </figure>
+  <p><code>/console/*</code> は <code>/console</code> 配下を含み、<code>/console/assets/*</code> も対象になります。<code>/console</code> 自身は 2 つ目のパターンに含まれないため、1 つ目も入れます。入力欄では 2 つ目の値が途中までしか見えないことがあります。保存前に、欄の値全体が <code>/console/*</code> で終わっていることを確認します。<code>/v1</code>、<code>/v1/*</code>、<code>/healthz</code>、ホスト名全体は宛先に入れません。</p>
+  <ol start="6">
+    <li><strong>新しいポリシーを作成</strong> を押し、名前を <code>license-console-operators</code>、アクションを <strong>許可</strong>、含める条件を <strong>メール</strong> にします。運営者のメールアドレスを入れ、Enter で確定してから <strong>ポリシーを保存</strong> を押します。最初の許可対象は <code>ttakahashi@umn.co.jp</code> です。画面ではアドレスを隠しています。</li>
+  </ol>
+  <figure>
+    <img src="images/cloudflare-setup/23-access-policy-email.png" alt="許可ポリシー">
+    <figcaption>許可ポリシー。メール条件に運営者を入れます。</figcaption>
+  </figure>
+  <figure>
+    <img src="images/cloudflare-setup/24-access-policy-saved.png" alt="保存したポリシー">
+    <figcaption>保存したポリシーと 2 つの宛先。</figcaption>
+  </figure>
+  <ol start="7">
+    <li>セッション期間は 24 時間にします。管理画面側の無操作による失効は、これとは別に 8 時間です。プレビューに、ポリシーと 2 つの宛先が出ていることを確認します。</li>
+  </ol>
+  <figure>
+    <img src="images/cloudflare-setup/25-access-session.png" alt="セッション期間">
+    <figcaption>セッション期間 24 hours と宛先のプレビュー。</figcaption>
+  </figure>
+  <ol start="8">
+    <li><strong>MFA</strong> タブを確認します。作成時点では、アカウントの多要素認証がまだ有効になっていないため、アプリケーションでは要求しません。先に要求すると、運営者がサインインできなくなります。</li>
+  </ol>
+  <figure>
+    <img src="images/cloudflare-setup/26-access-mfa.png" alt="MFA タブ">
+    <figcaption>MFA タブ。アカウント側の多要素認証が未設定のため要求しません。</figcaption>
+  </figure>
+  <ol start="9">
+    <li><strong>作成</strong> を押します。「アプリケーションが正常に構成されました」と出れば完了です。</li>
+  </ol>
+  <figure>
+    <img src="images/cloudflare-setup/27-access-created.png" alt="作成したアプリケーションの一覧">
+    <figcaption>作成したアプリケーションの一覧。</figcaption>
+  </figure>
+  <figure id="access-fields">
+    <div style="border:1px solid #d5d8de;border-radius:10px;padding:18px;background:#fff;text-align:left">
+      <div style="font-size:18px;font-weight:600;margin-bottom:6px">セルフホストアプリケーション</div>
+      <div style="font-size:13px;color:#5c6570;margin-bottom:14px">管理画面のパスだけを保護します。ダッシュボードの画面写真ではなく、入力例の図です。</div>
+      <div style="font-size:13px;color:#5c6570">名前</div>
+      <div style="border:1px solid #c9ced6;border-radius:6px;padding:8px 10px;margin:4px 0 12px;background:#f4f6f8">holter-analysis-assist-license-console</div>
+      <div style="font-size:13px;color:#5c6570">宛先 1</div>
+      <div style="border:1px solid #c9ced6;border-radius:6px;padding:8px 10px;margin:4px 0 12px;background:#f4f6f8">holter-analysis-assist-license-server.umn-holter.workers.dev/console</div>
+      <div style="font-size:13px;color:#5c6570">宛先 2</div>
+      <div style="border:1px solid #c9ced6;border-radius:6px;padding:8px 10px;margin:4px 0 12px;background:#f4f6f8">holter-analysis-assist-license-server.umn-holter.workers.dev/console/*</div>
+      <div style="font-size:13px;color:#5c6570">ポリシー</div>
+      <div style="border:1px solid #c9ced6;border-radius:6px;padding:8px 10px;margin:4px 0 12px;background:#f4f6f8">許可 / メール / 運営者のメールアドレス</div>
+      <div style="font-size:13px;color:#5c6570">セッション期間</div>
+      <div style="border:1px solid #c9ced6;border-radius:6px;padding:8px 10px;margin:4px 0 8px;background:#f4f6f8">24 時間</div>
+      <div style="color:#8a3333;font-size:14px">/v1 とホスト名全体は宛先に入れません。</div>
+    </div>
+    <figcaption>入力する宛先とポリシーの対応です。</figcaption>
+  </figure>
+  <h2>10. AUD タグとチームドメインを Worker に設定する</h2>
+  <ol>
+    <li>作成したアプリケーションを開き、<strong>追加設定</strong> の <strong>アプリケーション オーディエンス (AUD) タグ</strong> を控えます。</li>
+  </ol>
+  <figure>
+    <img src="images/cloudflare-setup/28-access-aud.png" alt="AUD タグ">
+    <figcaption>追加設定に表示される AUD タグ。</figcaption>
+  </figure>
+  <ol start="2">
+    <li>チームドメインを確認します。このアカウントでは <code>https://fragrant-river-c80b.cloudflareaccess.com</code> です。</li>
+    <li><code>wrangler.jsonc</code> の <code>vars</code> に入れます。</li>
+  </ol>
+  <pre>"vars": {
+  "ACCESS_TEAM_DOMAIN": "https://fragrant-river-c80b.cloudflareaccess.com",
+  "ACCESS_AUD": "9368a7bc37089d8a6c73d8455e9ad794889f5f3b73b8541628922d370e980a4b"
+}</pre>
+  <ol start="4">
+    <li>もう一度デプロイします。</li>
+  </ol>
+  <pre>uv run pywrangler deploy</pre>
+  <p>本番の値は <code>wrangler.jsonc</code> に書いてからデプロイします。アプリケーションを作り直すと AUD タグが変わります。その場合は、新しいタグに置き換えてからデプロイします。</p>
+
+  <h2>11. 管理画面を確認する</h2>
+  <p>管理画面の入口は次のとおりです。</p>
+  <pre>https://holter-analysis-assist-license-server.umn-holter.workers.dev/console/licenses</pre>
+  <ol>
+    <li>サインインしていない状態で <code>/console/licenses</code> を開きます。Access のログインへ送られれば、パスの保護が効いています。</li>
+  </ol>
+  <figure>
+    <img src="images/cloudflare-setup/29-access-login.png" alt="Access ログイン">
+    <figcaption>サインインしていないときの Access ログイン。</figcaption>
+  </figure>
+  <ol start="2">
+    <li><strong>Cloudflare</strong> を選び、許可した運営者でサインインします。一覧が開き、メニューの <strong>サインイン中</strong> に自分のメールアドレスが出ます。画面ではアドレスを隠しています。</li>
+  </ol>
+  <figure>
+    <img src="images/cloudflare-setup/30-console-licenses.png" alt="ライセンス一覧">
+    <figcaption>サインイン後のライセンス一覧。</figcaption>
+  </figure>
+  <figure>
+    <img src="images/cloudflare-setup/31-console-menu.png" alt="管理画面のメニュー">
+    <figcaption>メニューにサインイン中の運営者が出ます。</figcaption>
+  </figure>
+  <ol start="3">
+    <li><strong>新しいライセンスを発行する</strong> を開くと、発行画面が出ます。確認のためだけに新しいライセンスは作らなくて構いません。</li>
+  </ol>
+  <figure>
+    <img src="images/cloudflare-setup/32-console-new.png" alt="ライセンスの発行画面">
+    <figcaption>ライセンスの発行画面。</figcaption>
+  </figure>
+  <ol start="4">
+    <li>許可していないアカウントでは入れないことを確認します。</li>
+    <li><code>/v1/licenses/verify</code> は Access のログインなしで使えることを確認します。ライセンスキーは Authorization ヘッダーで送り、URL には含めません。</li>
+    <li><code>/healthz</code> はこれまでどおり応答することを確認します。</li>
+  </ol>
+  <p>運営者を追加するときは、<strong>Access コントロール</strong> → <strong>ポリシー</strong> で <code>license-console-operators</code> を開き、メール条件にアドレスを足して保存します。</p>
+  <p>多要素認証を Access で要求するときは、先に <strong>Access コントロール</strong> → <strong>Access 設定</strong> → <strong>多要素認証(MFA)を許可する</strong> で認証手段を許可します。運営者が登録したあとで、アプリケーションの MFA を要求します。Cloudflare アカウントで入る場合は、そのアカウントの二要素認証も有効にします。ワンタイム PIN だけでは多要素認証になりません。</p>
+
+  <h2>12. 更新と切り戻し</h2>
+  <p>コードを更新するときは、テスト、未適用マイグレーション、デプロイ、<code>/healthz</code> の確認の順で進めます。</p>
+  <p>問題が出たときは、Worker の <strong>デプロイ</strong> タブで以前のバージョンへ戻せます。</p>
+  <figure>
+    <img src="images/cloudflare-setup/15-worker-deployments.png" alt="Worker のデプロイタブ">
+    <figcaption>デプロイタブ。以前のバージョンへ戻すときに使います。</figcaption>
+  </figure>
+  <p>管理画面だけを止める場合は、Access アプリケーションを無効にします。</p>
+  <p>D1 を過去の時点へ戻す場合は、データベースの <strong>タイムトラベル</strong> を使います。Free プランでは過去 7 日以内です。復元すると、現在のデータベースの内容が置き換わります。</p>
+  <figure>
+    <img src="images/cloudflare-setup/16-d1-time-travel.png" alt="D1 のタイムトラベル">
+    <figcaption>D1 のタイムトラベル。復元は内容を置き換えます。</figcaption>
+  </figure>
+
+  <h2>うまくいかないとき</h2>
+  <table>
+    <thead><tr><th>症状</th><th>確認すること</th></tr></thead>
+    <tbody>
+      <tr><td>デプロイ直後の HTTPS が失敗する</td><td>新しい workers.dev では証明書の準備に数分かかることがある。待ってから再度開く</td></tr>
+      <tr><td>/console が「管理画面が設定されていません。」のまま</td><td>ACCESS_TEAM_DOMAIN と ACCESS_AUD の両方を入れ、再デプロイしたか</td></tr>
+      <tr><td>/console が Access のログインへ送られない</td><td>宛先のホスト名とパスが公開 URL と一致しているか。パス単位のアプリケーションか</td></tr>
+      <tr><td>サインイン後も画面に入れない</td><td>ACCESS_AUD が AUD タグと一致しているか。ポリシーが運営者のメールを許可しているか</td></tr>
+      <tr><td>クライアントの呼び出しが Access のログインへ送られる</td><td>宛先に /v1 またはホスト名全体が入っていないか。Worker 全体の保護を有効にしていないか</td></tr>
+      <tr><td>管理 API が常に 401</td><td>ADMIN_API_TOKEN が登録されているか。送っている値が一致しているか</td></tr>
+    </tbody>
+  </table>
+</main>
+</body>
+</html>

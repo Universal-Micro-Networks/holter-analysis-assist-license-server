@@ -98,9 +98,12 @@ def test_secret_template_declares_console_session_secret_and_dev_operator() -> N
     assert re.search(r"^CONSOLE_DEV_OPERATOR_EMAIL=\S+@\S+$", template, flags=re.MULTILINE)
 
 
-def test_wrangler_declares_access_vars_without_values(wrangler: dict) -> None:
-    # Fail closed until the Access application exists; real values are set per deployment.
-    assert wrangler["vars"] == {"ACCESS_TEAM_DOMAIN": "", "ACCESS_AUD": ""}
+def test_wrangler_declares_access_vars_for_the_console_application(wrangler: dict) -> None:
+    # Production Access application for /console. Empty values fail closed with 503.
+    assert wrangler["vars"] == {
+        "ACCESS_TEAM_DOMAIN": "https://fragrant-river-c80b.cloudflareaccess.com",
+        "ACCESS_AUD": "9368a7bc37089d8a6c73d8455e9ad794889f5f3b73b8541628922d370e980a4b",
+    }
 
 
 def test_production_config_never_contains_dev_operator_or_session_secret_value(wrangler: dict) -> None:

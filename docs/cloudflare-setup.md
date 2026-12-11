@@ -2,6 +2,8 @@
 
 この文書は、ライセンスサーバーを受け取った側が、自分の Cloudflare アカウントへ載せ、運用を始めるための手順です。コマンドはリポジトリのルートで実行します。
 
+画面付きの手順は [cloudflare-setup-manual.html](cloudflare-setup-manual.html) と [cloudflare-setup-manual.md](cloudflare-setup-manual.md) にあります。
+
 現在の `wrangler.jsonc` にある `database_id` は、最初のデプロイに使ったアカウントの D1 を指します。別のアカウントへ載せる場合は、必ず自分のアカウントで D1 を作り直し、ID を置き換えてください。
 
 ## 用意するもの
@@ -20,7 +22,7 @@ Secret の値、API トークン、ライセンスキーは、この文書にも
 
 1. [Cloudflare のサインアップ](https://dash.cloudflare.com/sign-up) でアカウントを作り、メールアドレスの確認を済ませます。
 2. ダッシュボードで Workers が使えることを確認します。Free プランで使えます。
-3. 管理画面を使う場合は、左メニューの **Zero Trust** を一度開き、チーム名を決めます。チームドメインは `https://<team>.cloudflareaccess.com` の形です。
+3. 管理画面を使う場合は、左メニューの **Zero Trust** を一度開き、無料プランを有効にします。チーム名は任意です。自動で付いた名前のままで使えます。チームドメインは `https://<team>.cloudflareaccess.com` の形です。
 
 Free プランの目安は次のとおりです。上限を超えると、その日の要求がエラーになります。日次の上限は UTC 0 時に戻ります。
 
@@ -177,16 +179,21 @@ BASE_URL=<公開URL> ADMIN_API_TOKEN='<登録したトークン>' bash scripts/s
 
 ## 10. 管理画面を有効にする
 
-Access を設定するまで、`/console` は 503（「管理画面が設定されていません」）を返します。
+Access の値が空のあいだ、`/console` は 503（「管理画面が設定されていません」）を返します。画面付きの手順は [cloudflare-setup-manual.md](cloudflare-setup-manual.md) の第 7 章から第 11 章にあります。
 
-1. Cloudflare Zero Trust で、Access のセルフホストアプリケーションを作ります。
-2. 対象は公開ホスト名の `/console` と `/console/*` です。静的ファイルの `/console/assets/*` も含めます。
-3. `/v1/*` は Access の対象に含めません。含めると、クライアントアプリがライセンスを確認できなくなります。
-4. ポリシーで、運営者のメールアドレスまたはグループを許可します。
-5. IdP で多要素認証を必須にします。
-6. Access のセッション期間を決めます。例は 24 時間です。画面側の無操作による失効は、これとは別に 8 時間です。
-7. アプリケーションの AUD タグを控えます。
-8. `wrangler.jsonc` の `vars` を設定します。
+1. Cloudflare Zero Trust で、Access のセルフホストアプリケーションを作ります。Worker の **Access** タブにある全体保護は使いません。全体保護にすると `/v1/*` もサインイン必須になります。
+2. `workers.dev` はゾーンの一覧に出ないため、公開ホスト名は **カスタム入力に切り替える** を使います。対象は次の 2 つです。`/console/*` は `/console/assets/*` を含みます。`/console` 自身は `/console/*` に含まれないため、両方を入れます。
+
+```text
+holter-analysis-assist-license-server.<サブドメイン>.workers.dev/console
+holter-analysis-assist-license-server.<サブドメイン>.workers.dev/console/*
+```
+
+3. `/v1/*`、`/healthz`、ホスト名全体は対象に含めません。
+4. ポリシーは **許可** にし、含める条件を **メール** にして、運営者のメールアドレスを入れます。入力後に Enter を押すと、アドレスが選択済みの項目になります。
+5. Access のセッション期間を 24 時間にします。画面側の無操作による失効は、これとは別に 8 時間です。
+6. アプリケーションの **追加設定** にある AUD タグを控えます。
+7. `wrangler.jsonc` の `vars` を設定し、もう一度デプロイします。
 
 ```jsonc
 "vars": {
@@ -195,8 +202,6 @@ Access を設定するまで、`/console` は 503（「管理画面が設定さ�
 }
 ```
 
-9. もう一度デプロイします。
-
 ```sh
 uv run pywrangler deploy
 ```
@@ -204,9 +209,29 @@ uv run pywrangler deploy
 確認します。
 
 - サインインしていない状態で `/console` を開くと、Access のログインへ送られる。
-- 許可した運営者で入ると、一覧に自分のメールアドレスが表示される。
-- 発行、停止、再開、ライセンシーの変更ができ、操作記録に残る。
+- 許可した運営者で入ると、メニューに自分のメールアドレスが表示される。
+- `/console/assets/*` も、サインイン前は Access のログインへ送られる。
 - `/v1/licenses/verify` は Access なしで、これまでどおり使える。
+
+### このアカウントで実施した設定
+
+2026 年 12 月 11 日に、次の内容で管理画面を使える状態にしました。
+
+| 項目 | 値 |
+|------|----|
+| チーム名 | `fragrant-river-c80b`。自動で付いた名前で、変更していません |
+| チームドメイン | `https://fragrant-river-c80b.cloudflareaccess.com` |
+| アプリケーション名 | `holter-analysis-assist-license-console` |
+| 宛先 | `holter-analysis-assist-license-server.umn-holter.workers.dev/console` と `.../console/*` |
+| ポリシー | `license-console-operators`。許可。メール `ttakahashi@umn.co.jp` |
+| セッション期間 | 24 時間 |
+| AUD タグ | `9368a7bc37089d8a6c73d8455e9ad794889f5f3b73b8541628922d370e980a4b` |
+| ログイン方法 | Cloudflare の ID プロバイダー |
+| 管理画面 | `https://holter-analysis-assist-license-server.umn-holter.workers.dev/console/licenses` |
+
+アプリケーションの多要素認証は、作成時点では要求していません。Access の画面に「アカウントで多要素認証が有効になっていません」と出ており、先に要求すると運営者がサインインできなくなるためです。有効にするときは、先に **Access コントロール** → **Access 設定** → **多要素認証(MFA)を許可する** で認証手段を許可し、運営者が登録したあとで、アプリケーションの MFA を要求します。Cloudflare アカウントで入る場合は、そのアカウントの二要素認証も有効にします。
+
+運営者を追加するときは、ポリシー `license-console-operators` のメール条件にアドレスを足して保存します。
 
 `CONSOLE_SESSION_SECRET` を変えると、全運営者のセッションが切れ、再度サインインが必要になります。
 
@@ -232,8 +257,8 @@ D1 の内容を戻す操作は、Free プランでは直近 7 日分の時点復
 | `database_id` | `wrangler.jsonc` | デプロイ先アカウントで作った D1 の ID |
 | `workers_dev` | `wrangler.jsonc` | `workers.dev` で公開するなら `true`。独自ドメインなら `false` |
 | `routes` | `wrangler.jsonc` | 独自ドメインを使うときだけ追加 |
-| `ACCESS_TEAM_DOMAIN` | `wrangler.jsonc` の `vars` | Zero Trust のチームドメイン。未設定の間、管理画面は 503 |
-| `ACCESS_AUD` | `wrangler.jsonc` の `vars` | Access アプリケーションの AUD タグ |
+| `ACCESS_TEAM_DOMAIN` | `wrangler.jsonc` の `vars` | `https://fragrant-river-c80b.cloudflareaccess.com`。空の間、管理画面は 503 |
+| `ACCESS_AUD` | `wrangler.jsonc` の `vars` | `9368a7bc37089d8a6c73d8455e9ad794889f5f3b73b8541628922d370e980a4b` |
 | `ADMIN_API_TOKEN` | Worker Secret | デプロイ先で新しく生成した値 |
 | `CONSOLE_SESSION_SECRET` | Worker Secret | デプロイ先で新しく生成した値 |
 | `ratelimits.namespace_id` | `wrangler.jsonc` | アカウント内で重複するときだけ変更 |

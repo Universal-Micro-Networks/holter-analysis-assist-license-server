@@ -97,7 +97,7 @@ API と管理画面は、送信元 IP ごとに 60 秒あたり 120 回までに
 
 ## デプロイ
 
-納品後に Cloudflare へ載せる手順は [docs/cloudflare-setup.md](docs/cloudflare-setup.md) にあります。設計上の要点は各 spec の「Deployment」にもあります。概要は次のとおりです。
+納品後に Cloudflare へ載せる手順は [docs/cloudflare-setup.md](docs/cloudflare-setup.md) にあります。画面付きの手順は [docs/cloudflare-setup-manual.html](docs/cloudflare-setup-manual.html) にあります。設計上の要点は各 spec の「Deployment」にもあります。概要は次のとおりです。
 
 1. `uv run pywrangler d1 create holter-analysis-assist-license` で D1 を作り、`wrangler.jsonc` の `database_id` を置き換える
 2. `uv run pywrangler d1 migrations apply DB --remote`

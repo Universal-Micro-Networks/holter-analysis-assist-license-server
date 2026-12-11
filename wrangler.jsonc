@@ -29,9 +29,10 @@
   // Cloudflare Access for /console: team domain (https://<team>.cloudflareaccess.com) and the application's AUD tag.
   // While either is empty the console fails closed with 503 (only the local development operator works, on loopback,
   // when both are empty). Register CONSOLE_SESSION_SECRET with `wrangler secret put`.
+  // Values below belong to the Access application holter-analysis-assist-license-console on this account.
   "vars": {
-    "ACCESS_TEAM_DOMAIN": "",
-    "ACCESS_AUD": ""
+    "ACCESS_TEAM_DOMAIN": "https://fragrant-river-c80b.cloudflareaccess.com",
+    "ACCESS_AUD": "9368a7bc37089d8a6c73d8455e9ad794889f5f3b73b8541628922d370e980a4b"
   },
   "observability": {
     "enabled": true
