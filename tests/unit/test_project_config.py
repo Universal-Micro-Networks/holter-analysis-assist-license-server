@@ -28,6 +28,7 @@ def test_wrangler_binds_d1_as_db_with_migrations(wrangler: dict) -> None:
     [d1] = wrangler["d1_databases"]
     assert d1["binding"] == "DB"
     assert d1["migrations_dir"] == "migrations"
+    assert d1["database_id"] != "00000000-0000-0000-0000-000000000000"
 
 
 def test_wrangler_binds_rate_limiter_120_per_minute(wrangler: dict) -> None:
@@ -59,8 +60,8 @@ def test_console_assets_get_security_headers_from_headers_file() -> None:
     assert headers["Strict-Transport-Security"] == "max-age=31536000"
 
 
-def test_wrangler_disables_public_workers_dev_urls(wrangler: dict) -> None:
-    assert wrangler["workers_dev"] is False
+def test_wrangler_publishes_workers_dev_without_preview_urls(wrangler: dict) -> None:
+    assert wrangler["workers_dev"] is True
     assert wrangler["preview_urls"] is False
 
 

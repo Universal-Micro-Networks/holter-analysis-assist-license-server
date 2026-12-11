@@ -8,8 +8,7 @@
     {
       "binding": "DB",
       "database_name": "holter-analysis-assist-license",
-      // Replace with the id printed by `uv run pywrangler d1 create holter-analysis-assist-license` before deploying.
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "196acb78-eec0-48b6-ab22-9533e13bad95",
       "migrations_dir": "migrations"
     }
   ],
@@ -37,7 +36,7 @@
   "observability": {
     "enabled": true
   },
-  // Serve only from a custom domain (add "routes" with "custom_domain": true) with "Always Use HTTPS" enabled on the zone.
-  "workers_dev": false,
+  // Published on workers.dev until a custom domain is added. Preview URLs stay off.
+  "workers_dev": true,
   "preview_urls": false
 }
