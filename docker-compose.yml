@@ -7,7 +7,8 @@ x-dev-image: &dev-image
 services:
   app:
     <<: *dev-image
-    command: ["docker/dev-entrypoint.sh"]
+    # Invoke via sh so a Windows CRLF checkout can still start the Linux container.
+    command: ["sh", "docker/dev-entrypoint.sh"]
     ports:
       - "8787:8787"
     volumes:
