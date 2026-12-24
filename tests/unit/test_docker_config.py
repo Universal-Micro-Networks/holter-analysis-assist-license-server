@@ -65,3 +65,9 @@ def test_dockerignore_excludes_generated_and_secret_files() -> None:
 
 def test_entrypoint_script_is_executable() -> None:
     assert os.access(ROOT / "docker" / "dev-entrypoint.sh", os.X_OK)
+
+
+def test_local_entrypoint_clears_access_vars_so_the_dev_operator_can_sign_in() -> None:
+    script = (ROOT / "docker" / "dev-entrypoint.sh").read_text(encoding="utf-8")
+    assert "--var ACCESS_TEAM_DOMAIN:" in script
+    assert "--var ACCESS_AUD:" in script

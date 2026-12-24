@@ -32,7 +32,7 @@ docker compose up -d app
 - `CONSOLE_SESSION_SECRET`: 管理画面のセッション Cookie の署名鍵
 - `CONSOLE_DEV_OPERATOR_EMAIL`: ローカル専用。Access なしで管理画面に入るための運営者。`localhost` などループバックのホストでだけ有効で、本番には設定しません
 
-管理画面は `http://localhost:8787/console` を開きます。
+管理画面は `http://localhost:8787/console` を開きます。Docker 起動時は、ローカルに限り Access の変数を空にして開発用運営者で入れるようにしています。`wrangler.jsonc` の本番の Access 設定は変わりません。
 
 ## テスト
 

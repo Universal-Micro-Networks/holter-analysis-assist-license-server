@@ -1,3 +1,5 @@
+from urllib.parse import parse_qs, urlsplit
+
 from flask.testing import FlaskClient
 
 from license_server.domain.types import Operator
@@ -7,6 +9,12 @@ from tests.fakes.sqlite_repository import SqliteRepository
 from tests.integration.console.conftest import HOST, OPERATOR_EMAIL, Browser, ConsoleSetup, IssueFn
 
 SIGN_IN_REQUIRED = "サインインが必要です"
+
+
+def assert_access_logout_home(location: str) -> None:
+    parts = urlsplit(location)
+    assert parts.path == "/cdn-cgi/access/logout"
+    assert parse_qs(parts.query)["returnTo"] == ["https://console.example.com/console"]
 
 
 class TestSignIn:
@@ -58,7 +66,8 @@ class TestSessionEnd:
         browser.get("/console/licenses")
         clock.advance(hours=8, seconds=1)
         response = browser.get("/console/licenses")
-        assert (response.status_code, response.headers["Location"]) == (302, "/cdn-cgi/access/logout")
+        assert response.status_code == 302
+        assert_access_logout_home(response.headers["Location"])
         assert "__Host-console=;" in response.headers["Set-Cookie"]
 
     def test_activity_within_eight_hours_keeps_session(self, browser: Browser, clock: FixedClock) -> None:
@@ -69,7 +78,12 @@ class TestSessionEnd:
     def test_sign_out_clears_session_and_logs_out_of_access(self, browser: Browser) -> None:
         token = browser.csrf_token()
         response = browser.post("/console/sign-out", {"csrf_token": token})
-        assert (response.status_code, response.headers["Location"]) == (302, "/cdn-cgi/access/logout")
+        assert response.status_code == 200
+        assert "サインアウトしました" in response.get_data(as_text=True)
+        assert OPERATOR_EMAIL not in response.get_data(as_text=True)
+        refresh = response.headers["Refresh"]
+        assert refresh.startswith("0; url=")
+        assert_access_logout_home(refresh.removeprefix("0; url="))
         assert "__Host-console=;" in response.headers["Set-Cookie"]
         # The old token belonged to the ended session.
         assert browser.post("/console/licenses/search", {"csrf_token": token, "q": ""}).status_code == 403

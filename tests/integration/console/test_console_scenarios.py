@@ -73,7 +73,12 @@ def test_operator_manages_a_license_from_sign_in_to_sign_out(browser: Browser, r
     assert "2026-09-10 09:00:00" in usage and "2026-09-11 09:00:00" in usage
 
     signed_out = post("/console/sign-out", {})
-    assert signed_out.headers["Location"] == "/cdn-cgi/access/logout"
+    assert signed_out.status_code == 200
+    assert "サインアウトしました" in signed_out.get_data(as_text=True)
+    refresh = signed_out.headers["Refresh"]
+    assert refresh.startswith("0; url=/cdn-cgi/access/logout?returnTo=")
+    assert "console.example.com%2Fconsole" in refresh
+    assert "%2Fconsole%2F" not in refresh
 
     for response in responses:
         assert_safe(response)

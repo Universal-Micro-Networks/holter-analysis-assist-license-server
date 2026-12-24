@@ -18,4 +18,6 @@ fi
 
 uv run pywrangler d1 migrations apply DB --local
 
-exec uv run pywrangler dev --ip 0.0.0.0 --port 8787
+# wrangler.jsonc carries the production Access application. Local dev clears those
+# vars so CONSOLE_DEV_OPERATOR_EMAIL can open /console on loopback. Deploy is unchanged.
+exec uv run pywrangler dev --ip 0.0.0.0 --port 8787 --var ACCESS_TEAM_DOMAIN: --var ACCESS_AUD:

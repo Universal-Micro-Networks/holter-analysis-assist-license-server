@@ -8,6 +8,7 @@ import re
 import uuid
 from collections.abc import Mapping
 from typing import Any
+from urllib.parse import quote
 
 from flask import Blueprint, Response, g, redirect, render_template, request, url_for
 
@@ -123,7 +124,12 @@ def _identify(deps: ConsoleDependencies) -> Operator:
 
 
 def _logout_url(deps: ConsoleDependencies) -> str:
-    return ACCESS_LOGOUT_PATH if deps.verifier is not None else url_for("console.signed_out")
+    if deps.verifier is None:
+        return url_for("console.signed_out")
+    # Access clears its cookie on this path, then sends the browser to the console home.
+    # Without a session, /console is redirected to the Access sign-in page.
+    home = request.host_url.rstrip("/") + "/console"
+    return f"{ACCESS_LOGOUT_PATH}?returnTo={quote(home, safe='')}"
 
 
 # ---------------------------------------------------------------- pages
@@ -265,7 +271,15 @@ def usage_logs(public_id: str) -> Response:
 @console.post("/sign-out")
 def sign_out() -> Response:
     _session().clear()
-    return _redirect(_logout_url(current_console()))
+    deps = current_console()
+    if deps.verifier is None:
+        return _redirect(_logout_url(deps))
+    # form-action 'self' blocks a POST redirect that ends on the Access sign-in origin.
+    # Finish on this page, then the browser follows Refresh to Access logout and the console home.
+    g.pop("console_operator", None)
+    response = _render("signed_out.html")
+    response.headers["Refresh"] = f"0; url={_logout_url(deps)}"
+    return response
 
 
 @console.get("/signed-out")

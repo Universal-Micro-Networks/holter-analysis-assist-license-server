@@ -192,7 +192,7 @@ sequenceDiagram
 ```
 
 - JWT がない・検証に失敗した場合、Worker は画面を表示せず 403 の「サインインが必要です」ページを返す（Access を迂回された場合の防御）。
-- 無操作失効時は画面セッションを消去し、Access のログアウト（`/cdn-cgi/access/logout`）へ送る。これにより IdP での再サインインが必要になる（1.5）。ローカル開発用運営者の場合は Access がないため `/console/signed-out`（認証不要の案内ページ）へ送る。
+- 無操作失効時は画面セッションを消去し、Access のログアウト（`/cdn-cgi/access/logout?returnTo=<公開URL>/console`）へ送る。Access はログアウト後に管理画面のホームへ戻し、セッションがないためサインイン画面になる（1.5）。ローカル開発用運営者の場合は Access がないため `/console/signed-out`（認証不要の案内ページ）へ送る。
 - ローカル開発では、`CONSOLE_DEV_OPERATOR_EMAIL` が設定され、`ACCESS_TEAM_DOMAIN`・`ACCESS_AUD` がどちらも未設定で、かつ要求先ホストがループバックの場合に限り、JWT 検証の代わりに固定の開発用運営者（`subject` は `dev:<email>`）として扱う。
 
 ### 変更操作（確認・CSRF・二重送信防止・操作記録）
@@ -408,8 +408,8 @@ class AccessUnavailable(Exception): ...                        # 公開鍵を取
 - 署名は有効期限なし（`URLSafeSerializer`、salt `license-server.console-session`）で、失効は `last_seen` で判定する。署名が不正な Cookie は空のセッションとして扱う。保存するキーは `operator_subject`・`last_seen`・`csrf_token`・`flashes`・`search`（検索語 `q` と状態 `status`）。
 - Cookie 属性: 名前 `__Host-console`、`Secure`、`HttpOnly`、`SameSite=Lax`、`Path=/`。`Max-Age`・`Expires` は付けない（ブラウザを閉じると消えるセッション Cookie）。ループバックのホストへの `http` 接続（ローカル開発）に限り、名前 `console-local`・`Secure` なしにする。Safari（WebKit）は `http://localhost` で `Secure` Cookie を保存せず、`__Host-` の名前は `Secure` が必須のため。
 - `touch(operator, now)`: セッションがない、または `operator_subject` が異なる場合は新しいセッションを作り（CSRF トークンを再生成）、`True` を返す。呼び出し側のガードが `sign_in` を操作記録に残す。`now - last_seen` が 8 時間を超える場合は `SessionExpired` を送出する（8 時間ちょうどは有効）。それ以外は `last_seen` を更新する。
-- 失効時はセッションを消去し、ログアウト先（Access のログアウト、ローカル開発用運営者では `/console/signed-out`）へ 302 で送る。
-- サインアウトはセッションを消去し、Access のログアウトへ送る。
+- 失効時はセッションを消去し、ログアウト先（Access のログアウトとホームへの `returnTo`、ローカル開発用運営者では `/console/signed-out`）へ 302 で送る。
+- サインアウトはセッションを消去する。Access があるときは、フォーム送信の遷移が `form-action 'self'` で止められないよう、同一オリジンの「サインアウトしました」を返し、`Refresh` で Access のログアウトへ送る。ログアウト後の `returnTo` は `<公開URL>/console` とし、ホームを開いた結果としてサインイン画面になる。ローカル開発用運営者は `/console/signed-out` へ送る。
 
 **Contracts**: Service [x] / State [x]
 
@@ -617,7 +617,7 @@ class ConsoleRepository(Protocol):
 | POST | /console/licenses/{public_id}/activate | `confirmed`, `csrf_token`, `request_id` | 302 → 詳細、または確認ページ | 403, 404 |
 | POST | /console/licenses/{public_id}/memo | `memo`, `csrf_token`, `request_id` | 302 → 詳細 | 400, 403, 404 |
 | GET | /console/licenses/{public_id}/usage | `from`, `to`（`YYYY-MM-DD`、任意）, `after_id` | 履歴ページ | 400, 404 |
-| POST | /console/sign-out | `csrf_token` | 302 → `/cdn-cgi/access/logout`（ローカル開発用運営者は `/console/signed-out`） | 403 |
+| POST | /console/sign-out | `csrf_token` | Access あり: 200 のサインアウト案内と `Refresh` → `/cdn-cgi/access/logout?returnTo=<公開URL>/console`。ローカル開発用運営者は 302 → `/console/signed-out` | 403 |
 | GET | /console/signed-out | — | サインアウト済みの案内（認証不要） | — |
 
 - 共通: 認証失敗 403（「サインインが必要です」）、要求制限 429、一時的障害 503、未設定 503、メソッド不一致 405。すべて HTML。

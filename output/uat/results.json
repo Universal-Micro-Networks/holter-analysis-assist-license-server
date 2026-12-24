@@ -1,0 +1,385 @@
+{
+  "started": "2026-12-24T09:27:22.655550+09:00",
+  "finished": "2026-12-24T09:34:02.703428+09:00",
+  "suspended": 8,
+  "results": [
+    {
+      "id": "UAT-ENV-01",
+      "result": "合格",
+      "evidence": "HTTP 200 {\"data\": {\"status\": \"ok\"}, \"ok\": true}",
+      "note": ""
+    },
+    {
+      "id": "P-01",
+      "result": "合格",
+      "evidence": "HTTP 200",
+      "note": ""
+    },
+    {
+      "id": "UAT-ENV-02",
+      "result": "合格",
+      "evidence": "HTTP 401 code=unauthorized",
+      "note": ""
+    },
+    {
+      "id": "P-02",
+      "result": "合格",
+      "evidence": "HTTP 401",
+      "note": ""
+    },
+    {
+      "id": "UAT-ADM-01",
+      "result": "合格",
+      "evidence": "issue HTTP 201 limit=2 status=active; get HTTP 200",
+      "note": ""
+    },
+    {
+      "id": "UAT-ENV-03",
+      "result": "合格",
+      "evidence": "JSON HTTP 200, Access への誘導なし",
+      "note": ""
+    },
+    {
+      "id": "P-05",
+      "result": "合格",
+      "evidence": "HTTP 200",
+      "note": ""
+    },
+    {
+      "id": "UAT-API-01",
+      "result": "合格",
+      "evidence": "HTTP 200 valid=True status=active monthly_limit=0",
+      "note": ""
+    },
+    {
+      "id": "UAT-API-02",
+      "result": "合格",
+      "evidence": "verify/usage/current HTTP 401,401,401 code=license_invalid",
+      "note": ""
+    },
+    {
+      "id": "UAT-API-03",
+      "result": "合格",
+      "evidence": "no header HTTP 400, Bearer invalid HTTP 400, code=invalid_request",
+      "note": ""
+    },
+    {
+      "id": "UAT-API-04",
+      "result": "合格",
+      "evidence": "usage HTTP 201 allowed=True used 0->1 tz=Asia/Tokyo remaining=null",
+      "note": ""
+    },
+    {
+      "id": "UAT-API-08",
+      "result": "合格",
+      "evidence": "used 1->1 after two inquiries",
+      "note": ""
+    },
+    {
+      "id": "UAT-ADM-02",
+      "result": "合格",
+      "evidence": "usage 201,201,403 code=monthly_limit_reached used=2 remaining=0 logs=2",
+      "note": ""
+    },
+    {
+      "id": "UAT-ADM-03",
+      "result": "合格",
+      "evidence": "update HTTP 200 -> usage 201,403 code=monthly_limit_reached",
+      "note": ""
+    },
+    {
+      "id": "UAT-ADM-04",
+      "result": "合格",
+      "evidence": "issue [(400, 'invalid_request'), (400, 'invalid_request'), (400, 'invalid_request')] update [(400, 'invalid_request'), (400, 'invalid_request'), (400, 'invalid_request')]; limit stays 3; limit 0 issue HTTP 201",
+      "note": ""
+    },
+    {
+      "id": "UAT-ADM-07",
+      "result": "合格",
+      "evidence": "suspend HTTP 200 verify=license_suspended; activate HTTP 200 verify HTTP 200",
+      "note": ""
+    },
+    {
+      "id": "UAT-ADM-08",
+      "result": "合格",
+      "evidence": "[(401, 'unauthorized'), (401, 'unauthorized'), (401, 'unauthorized')]; target stays active",
+      "note": ""
+    },
+    {
+      "id": "UAT-ADM-05",
+      "result": "合格",
+      "evidence": "after suspend logs=3 (3 recorded)",
+      "note": ""
+    },
+    {
+      "id": "UAT-ADM-06",
+      "result": "合格",
+      "evidence": "logs HTTP 200 entries=3; monthly 2026-12 used=3",
+      "note": ""
+    },
+    {
+      "id": "UAT-AUTH-01",
+      "result": "未実施",
+      "evidence": "ローカル Docker には Cloudflare Access がなく、開発用運営者で入るため確認できない",
+      "note": ""
+    },
+    {
+      "id": "UAT-AUTH-02",
+      "result": "未実施",
+      "evidence": "ローカル Docker には Cloudflare Access がなく、開発用運営者で入るため確認できない",
+      "note": ""
+    },
+    {
+      "id": "UAT-AUTH-03",
+      "result": "未実施",
+      "evidence": "ローカル Docker には Cloudflare Access がなく、開発用運営者で入るため確認できない",
+      "note": ""
+    },
+    {
+      "id": "UAT-AUTH-04",
+      "result": "未実施",
+      "evidence": "ローカル Docker には Cloudflare Access がなく、開発用運営者で入るため確認できない",
+      "note": ""
+    },
+    {
+      "id": "UAT-AUTH-06",
+      "result": "未実施",
+      "evidence": "ローカル Docker には Cloudflare Access がなく、開発用運営者で入るため確認できない",
+      "note": ""
+    },
+    {
+      "id": "P-03",
+      "result": "未実施",
+      "evidence": "ローカル Docker には Cloudflare Access がなく、開発用運営者で入るため確認できない",
+      "note": ""
+    },
+    {
+      "id": "P-04",
+      "result": "未実施",
+      "evidence": "ローカル Docker には Cloudflare Access がなく、開発用運営者で入るため確認できない",
+      "note": ""
+    },
+    {
+      "id": "UAT-AUTH-05",
+      "result": "未実施",
+      "evidence": "8 時間の放置が必要。画面セッションの無操作失効は自動テストで担保",
+      "note": ""
+    },
+    {
+      "id": "LOCAL-CONSOLE",
+      "result": "合格",
+      "evidence": "127.0.0.1 で開発用運営者として一覧 HTTP 200",
+      "note": "UAT 項目ではなくローカル予行の前提確認"
+    },
+    {
+      "id": "UAT-CON-01",
+      "result": "合格",
+      "evidence": "公開 ID lic_47634ffbff87b311、ライセンシー UAT-20261224-092722-01、状態 有効、発行フォームに上限欄なし",
+      "note": ""
+    },
+    {
+      "id": "UAT-CON-02",
+      "result": "合格",
+      "evidence": "コピーした値が画面のキーと一致（値は記録しない）",
+      "note": ""
+    },
+    {
+      "id": "UAT-CON-10",
+      "result": "合格",
+      "evidence": "詳細の表示項目を確認。URL は /console/licenses/lic_47634ffbff87b311",
+      "note": ""
+    },
+    {
+      "id": "UAT-CON-04",
+      "result": "合格",
+      "evidence": "列=['ライセンシー', '状態', '当月の利用回数↕', '発行日時▼']。先頭行が UAT-20261224-092722-01、発行日時は新しい順",
+      "note": ""
+    },
+    {
+      "id": "UAT-CON-05",
+      "result": "合格",
+      "evidence": "ライセンシー検索 1 件はすべて UAT-20261224-092722-01 を含む、空欄で全 77 件、キー一部で 1 件。URL に検索語・キーなし",
+      "note": ""
+    },
+    {
+      "id": "UAT-CON-07",
+      "result": "合格",
+      "evidence": "該当なしの文言を表示",
+      "note": ""
+    },
+    {
+      "id": "UAT-CON-15",
+      "result": "合格",
+      "evidence": "当月 2026-12 の表示 1 回（API used=1）、2026-11 は 0 回",
+      "note": ""
+    },
+    {
+      "id": "UAT-CON-16",
+      "result": "合格",
+      "evidence": "期間未指定 1 件（古い順、当日 2026-12-24）、当日指定 1 件、記録のない期間は「利用はありません」",
+      "note": ""
+    },
+    {
+      "id": "UAT-CON-17",
+      "result": "合格",
+      "evidence": "逆順の期間で両方の文言が出て、履歴は表示されない",
+      "note": ""
+    },
+    {
+      "id": "UAT-CON-12",
+      "result": "合格",
+      "evidence": "確認画面で停止前は有効のまま、キャンセルで有効維持、確認後に停止中",
+      "note": ""
+    },
+    {
+      "id": "UAT-API-06",
+      "result": "合格",
+      "evidence": "停止中の verify/usage/current は license_suspended。画面の当月回数は 1 回",
+      "note": ""
+    },
+    {
+      "id": "UAT-CON-06",
+      "result": "合格",
+      "evidence": "停止中 20 件はすべて停止中。検索語 UAT- と有効の組合せ 2 件",
+      "note": ""
+    },
+    {
+      "id": "UAT-CON-13",
+      "result": "合格",
+      "evidence": "確認なしでは再開せず、キャンセルで停止中維持、確認後に有効",
+      "note": ""
+    },
+    {
+      "id": "UAT-API-07",
+      "result": "合格",
+      "evidence": "verify HTTP 200 usage HTTP 201",
+      "note": ""
+    },
+    {
+      "id": "UAT-API-05",
+      "result": "合格",
+      "evidence": "monthly_limit=0、追加 usage [201, 201]、remaining=null、used=4",
+      "note": ""
+    },
+    {
+      "id": "UAT-CON-11",
+      "result": "合格",
+      "evidence": "ライセンシーを UAT-20261224-092722-01-改 に変更",
+      "note": ""
+    },
+    {
+      "id": "UAT-CON-19",
+      "result": "合格",
+      "evidence": "操作順（新しい順）=['ライセンシーの変更', '再開', '停止', '発行']、運営者メールあり、変更前後あり、キーなし",
+      "note": ""
+    },
+    {
+      "id": "UAT-CON-08",
+      "result": "合格",
+      "evidence": "発行日時 昇順 20 件・降順 20 件、利用回数で整列、移動後も sort=used を保持",
+      "note": ""
+    },
+    {
+      "id": "UAT-CON-14",
+      "result": "合格",
+      "evidence": "一覧・詳細・利用履歴に削除の操作なし",
+      "note": ""
+    },
+    {
+      "id": "UAT-CON-20",
+      "result": "合格",
+      "evidence": "同じ request_id の再送 HTTP 200、ライセンシーは変わらず、変更の記録は 2 件",
+      "note": ""
+    },
+    {
+      "id": "UAT-CON-21",
+      "result": "合格",
+      "evidence": "HTTP 404、見つからない旨を表示、内部情報なし",
+      "note": ""
+    },
+    {
+      "id": "UAT-CON-22",
+      "result": "合格",
+      "evidence": "入力文字がそのまま表示、script 要素なし、ダイアログなし。確認後に名前を戻した",
+      "note": ""
+    },
+    {
+      "id": "UAT-CON-03",
+      "result": "合格",
+      "evidence": "201 文字で入力誤りの文言が出て、発行されない",
+      "note": ""
+    },
+    {
+      "id": "UAT-CON-09",
+      "result": "合格",
+      "evidence": "全 58 件中 1〜20 件、1 ページ 20 件、次へ・ページ番号・前へで移動",
+      "note": ""
+    },
+    {
+      "id": "UAT-CON-18",
+      "result": "合格",
+      "evidence": "公開 ID lic_bb5976726ed89ca9、記録 101 件、最初のページ 100 件、続きを表示=True",
+      "note": ""
+    },
+    {
+      "id": "UAT-SEC-01",
+      "result": "合格",
+      "evidence": "記録した画面 URL 14 件にキー・検索語なし",
+      "note": ""
+    },
+    {
+      "id": "UAT-SEC-02",
+      "result": "合格",
+      "evidence": "CSP frame-ancestors none、X-Frame-Options=DENY",
+      "note": ""
+    },
+    {
+      "id": "UAT-SEC-04",
+      "result": "合格",
+      "evidence": "CSRF トークンなしの停止 HTTP 403、状態は有効のまま",
+      "note": ""
+    },
+    {
+      "id": "UAT-INT-01",
+      "result": "合格",
+      "evidence": "公開 ID lic_60a31c90ef9f6c81、各段階の一致=[True, True, True, True, True, True]",
+      "note": ""
+    },
+    {
+      "id": "UAT-SEC-06",
+      "result": "合格",
+      "evidence": "失敗応答 5 種に内部情報なし。未知パス HTTP 404 code=invalid_request",
+      "note": ""
+    },
+    {
+      "id": "UAT-INT-02",
+      "result": "合格",
+      "evidence": "成功応答の形式一致、失敗 code=['license_invalid', 'license_suspended', 'monthly_limit_reached']",
+      "note": ""
+    },
+    {
+      "id": "UAT-SEC-03",
+      "result": "未実施",
+      "evidence": "ローカル Docker は HTTP のみで、独自ドメインの Always Use HTTPS がない",
+      "note": ""
+    },
+    {
+      "id": "UAT-LIM-01",
+      "result": "合格",
+      "evidence": "201=10 monthly_limit_reached=20 other=[] used=10 logs=10",
+      "note": ""
+    },
+    {
+      "id": "UAT-LIM-02",
+      "result": "未実施",
+      "evidence": "実施日が月初ではなく、前月の利用記録があるライセンスを当日中に用意できない",
+      "note": ""
+    },
+    {
+      "id": "UAT-SEC-05",
+      "result": "不合格",
+      "evidence": "None 回目で rate_limited、61 秒後の healthz HTTP 200",
+      "note": ""
+    }
+  ]
+}
